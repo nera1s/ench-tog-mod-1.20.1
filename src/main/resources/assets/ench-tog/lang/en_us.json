@@ -9,6 +9,10 @@
   "tooltip.ench-tag.controller_applied": "Enchantment Controller Applied",
   "message.ench-tag.controller_not_applied": "Enchantment Controller Not Applied",
   "item.ench-tog.enchantment_controller": "Enchantment Controller",
+  "item.ench-tog.netherite_enchantment_controller": "Netherite Enchantment Controller",
+  "tooltip.ench-tag.netherite_applied": "Netherite Enchantment Controller Applied",
+  "screen.ench-tag.lower": "Decrease level",
+  "screen.ench-tag.raise": "Increase level",
   "itemGroup.ench-tog": "Enchantment Controller Items",
   "category.ench-tag": "Enchantment Controller",
   "key.ench-tag.open_screen": "Open controller screen"

@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="Enchantment Controller"
+displayURL="https://modrinth.com/mod/enchantment-controller"
+logoFile="assets/ench-tog/icon.png"
+authors="NERALS"
+description='''
+Apply an Enchantment Controller on an anvil and press G while holding the item. A Netherite Enchantment Controller can also toggle curses and adjust enchantment levels up to their original values.
+'''
+
+[[dependencies.${mod_id}]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.49,21.2)"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="minecraft"
+type="required"
+versionRange="[${minecraft_version}]"
+side="BOTH"
