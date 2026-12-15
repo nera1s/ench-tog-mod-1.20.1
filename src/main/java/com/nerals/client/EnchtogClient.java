@@ -7,6 +7,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.neoforged.api.distmarker.Dist;
@@ -58,19 +59,58 @@ public final class EnchtogClient {
                 ? "tooltip.ench-tag.netherite_applied" : "tooltip.ench-tag.controller_applied")
                 .withStyle(netherite ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.YELLOW));
 
+        var active = EnchantmentController.active(stack);
+        var limits = new EnchantmentController.LevelLimits(stack);
+        if (netherite) {
+            for (var entry : active.entrySet()) {
+                int current = entry.getIntValue();
+                int maximum = limits.maximum(entry.getKey(), current);
+                if (current < maximum) {
+                    // Annotate only the existing vanilla line, respecting hidden enchantments.
+                    Component name = Enchantment.getFullname(entry.getKey(), current);
+                    int index = lines.subList(2, lines.size()).indexOf(name);
+                    if (index >= 0) {
+                        lines.set(index + 2, withLevels(name, current, maximum));
+                    }
+                }
+            }
+        }
+
         var player = event.getEntity();
         if (player == null) {
             return;
         }
-        var active = EnchantmentController.active(stack);
         int index = 2;
         for (var entry : EnchantmentController.disabled(stack, player.registryAccess()).entrySet()) {
             if (active.getLevel(entry.getKey()) == 0) {
-                lines.add(index++, Enchantment.getFullname(entry.getKey(), entry.getIntValue()).copy()
+                int current = entry.getIntValue();
+                int maximum = netherite ? limits.maximum(entry.getKey(), current) : current;
+                lines.add(index++, withLevels(Enchantment.getFullname(entry.getKey(), current), current, maximum)
                         .append(Component.literal(" <").withStyle(ChatFormatting.GOLD))
                         .append(Component.translatable("enchantment.disabled").withStyle(ChatFormatting.WHITE))
                         .append(Component.literal(">").withStyle(ChatFormatting.GOLD)));
             }
         }
+    }
+
+    private static MutableComponent withLevels(Component name, int current, int maximum) {
+        var text = name.copy();
+        if (current < maximum) {
+            text.append(Component.literal(" (" + roman(current) + "/" + roman(maximum) + ")")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
+        return text;
+    }
+
+    // Minecraft item enchantment levels range from 1 to 255.
+    private static String roman(int level) {
+        int[] values = {100, 90, 50, 40, 10, 9, 5, 4, 1};
+        String[] numerals = {"C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"};
+        StringBuilder result = new StringBuilder();
+        for (int i = 0; i < values.length; i++) {
+            result.append(numerals[i].repeat(level / values[i]));
+            level %= values[i];
+        }
+        return result.toString();
     }
 }
