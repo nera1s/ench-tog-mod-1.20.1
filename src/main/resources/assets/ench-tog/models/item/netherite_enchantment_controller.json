@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ench-tog:item/netherite_enchantment_controller"
+  }
+}

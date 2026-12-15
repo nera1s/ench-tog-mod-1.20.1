@@ -53,7 +53,10 @@ public final class EnchtogClient {
         if (lines.isEmpty() || !EnchantmentController.isApplied(stack)) {
             return;
         }
-        lines.add(1, Component.translatable("tooltip.ench-tag.controller_applied").withStyle(ChatFormatting.YELLOW));
+        boolean netherite = EnchantmentController.isNetherite(stack);
+        lines.add(1, Component.translatable(netherite
+                ? "tooltip.ench-tag.netherite_applied" : "tooltip.ench-tag.controller_applied")
+                .withStyle(netherite ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.YELLOW));
 
         var player = event.getEntity();
         if (player == null) {

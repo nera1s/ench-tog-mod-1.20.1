@@ -20,6 +20,8 @@ public final class Enchtog {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("ench-tog");
     public static final DeferredItem<Item> CONTROLLER = ITEMS.registerSimpleItem(
             "enchantment_controller", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> NETHERITE_CONTROLLER = ITEMS.registerSimpleItem(
+            "netherite_enchantment_controller", new Item.Properties().stacksTo(1));
 
     public Enchtog(IEventBus modBus) {
         ITEMS.register(modBus);
@@ -27,7 +29,10 @@ public final class Enchtog {
         tabs.register("ench_tag_group", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.ench-tog"))
                 .icon(CONTROLLER::toStack)
-                .displayItems((parameters, output) -> output.accept(CONTROLLER.get()))
+                .displayItems((parameters, output) -> {
+                    output.accept(CONTROLLER.get());
+                    output.accept(NETHERITE_CONTROLLER.get());
+                })
                 .build());
         tabs.register(modBus);
         modBus.addListener(ToggleEnchantmentPayload::register);
@@ -35,13 +40,19 @@ public final class Enchtog {
     }
 
     private static void applyController(AnvilUpdateEvent event) {
-        if (event.getLeft().isEmpty() || !event.getRight().is(CONTROLLER.get())) {
+        boolean netherite = event.getRight().is(NETHERITE_CONTROLLER.get());
+        if (event.getLeft().isEmpty() || (!netherite && !event.getRight().is(CONTROLLER.get()))) {
+            return;
+        }
+        if (EnchantmentController.isApplied(event.getLeft())
+                && (!netherite || EnchantmentController.isNetherite(event.getLeft()))) {
+            event.setCanceled(true);
             return;
         }
         ItemStack result = event.getLeft().copy();
-        EnchantmentController.apply(result);
+        EnchantmentController.apply(result, netherite);
         event.setOutput(result);
-        event.setCost(10);
+        event.setCost(netherite ? 15 : 10);
         event.setMaterialCost(1);
     }
 }

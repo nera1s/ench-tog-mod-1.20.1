@@ -9,6 +9,10 @@
   "tooltip.ench-tag.controller_applied": "Контроллер зачарований применён",
   "message.ench-tag.controller_not_applied": "Контроллер зачарований не применён",
   "item.ench-tog.enchantment_controller": "Контроллер зачарований",
+  "item.ench-tog.netherite_enchantment_controller": "Незеритовый контроллер зачарований",
+  "tooltip.ench-tag.netherite_applied": "Незеритовый контроллер зачарований применён",
+  "screen.ench-tag.lower": "Понизить уровень",
+  "screen.ench-tag.raise": "Повысить уровень",
   "itemGroup.ench-tog": "Контроллер зачарований",
   "category.ench-tag": "Контроллер зачарований",
   "key.ench-tag.open_screen": "Открыть экран контроллера зачарований"

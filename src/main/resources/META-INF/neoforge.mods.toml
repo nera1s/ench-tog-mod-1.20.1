@@ -10,7 +10,7 @@ displayURL="https://modrinth.com/mod/enchantment-controller"
 logoFile="assets/ench-tog/icon.png"
 authors="NERALS"
 description='''
-Apply an Enchantment Controller to an item on an anvil. Press G while holding the item to toggle individual enchantments, except curses.
+Apply an Enchantment Controller on an anvil and press G while holding the item. A Netherite Enchantment Controller can also toggle curses and adjust enchantment levels up to their original values.
 '''
 
 [[dependencies.${mod_id}]]

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["NDN", "DSD", "NDN"],
+  "key": {
+    "N": { "item": "minecraft:netherite_ingot" },
+    "D": { "item": "minecraft:diamond_block" },
+    "S": { "item": "minecraft:nether_star" }
+  },
+  "result": {
+    "id": "ench-tog:netherite_enchantment_controller"
+  }
+}

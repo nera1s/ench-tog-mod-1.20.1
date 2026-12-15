@@ -20,16 +20,78 @@ public final class EnchantmentController {
     // Preserve the original keys and id/lvl format in Minecraft's custom_data component.
     private static final String APPLIED = "ench-tag:controller_applied";
     private static final String DISABLED = "ench-tag:disabled_enchantments";
+    private static final String NETHERITE = "ench_tog:netherite_controller";
+    private static final String ORIGINAL_LEVELS = "ench_tog:original_levels";
 
     private EnchantmentController() {}
 
-    static void apply(ItemStack stack) {
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean(APPLIED, true));
+    static void apply(ItemStack stack, boolean netherite) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+            tag.putBoolean(APPLIED, true);
+            if (netherite) {
+                tag.putBoolean(NETHERITE, true);
+            }
+        });
     }
 
     public static boolean isApplied(ItemStack stack) {
         CustomData data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
         return data.contains(APPLIED) && data.copyTag().getBoolean(APPLIED);
+    }
+
+    public static boolean isNetherite(ItemStack stack) {
+        CustomData data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+        return data.contains(NETHERITE) && data.copyTag().getBoolean(NETHERITE);
+    }
+
+    // At full strength the item itself is the source of truth. Only reduced levels
+    // need a saved ceiling, which remains in place while the enchantment is off.
+    public static final class LevelLimits {
+        private final CompoundTag levels;
+
+        public LevelLimits(ItemStack stack) {
+            CustomData data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+            levels = data.contains(ORIGINAL_LEVELS) ? data.copyTag().getCompound(ORIGINAL_LEVELS) : new CompoundTag();
+        }
+
+        public int maximum(Holder<Enchantment> enchantment, int current) {
+            String id = enchantment.unwrapKey().orElseThrow().location().toString();
+            return Math.max(current, levels.getInt(id));
+        }
+    }
+
+    static void adjustLevel(ItemStack stack, Holder<Enchantment> enchantment, boolean increase) {
+        if (!isApplied(stack) || !isNetherite(stack)) {
+            return;
+        }
+        ItemEnchantments active = active(stack);
+        int current = active.getLevel(enchantment);
+        if (current == 0) {
+            return;
+        }
+        int maximum = new LevelLimits(stack).maximum(enchantment, current);
+        int next = current + (increase ? 1 : -1);
+        if (next < 1 || next > maximum) {
+            return;
+        }
+
+        var updated = new ItemEnchantments.Mutable(active);
+        updated.set(enchantment, next);
+        EnchantmentHelper.setEnchantments(stack, updated.toImmutable());
+        String id = enchantment.unwrapKey().orElseThrow().location().toString();
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+            CompoundTag limits = tag.getCompound(ORIGINAL_LEVELS);
+            if (next < maximum) {
+                limits.putInt(id, maximum);
+            } else {
+                limits.remove(id);
+            }
+            if (limits.isEmpty()) {
+                tag.remove(ORIGINAL_LEVELS);
+            } else {
+                tag.put(ORIGINAL_LEVELS, limits);
+            }
+        });
     }
 
     public static boolean canOpen(ItemStack stack) {
@@ -63,7 +125,7 @@ public final class EnchantmentController {
     }
 
     static void setEnabled(ItemStack stack, Holder<Enchantment> enchantment, boolean enable) {
-        if (!isApplied(stack) || enchantment.is(EnchantmentTags.CURSE)) {
+        if (!isApplied(stack) || (enchantment.is(EnchantmentTags.CURSE) && !isNetherite(stack))) {
             return;
         }
 
