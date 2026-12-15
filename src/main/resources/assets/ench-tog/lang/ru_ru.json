@@ -6,10 +6,10 @@
   "screen.ench-tag.button.off": "Выкл",
   "screen.ench-tag.cannot_toggle": "Нельзя переключить",
   "enchantment.disabled": "отключено",
-  "tooltip.ench-tag.controller_applied": "Контроллер зачарований применен",
-  "message.ench-tag.controller_not_applied": "Контроллер зачарований не применен",
+  "tooltip.ench-tag.controller_applied": "Контроллер зачарований применён",
+  "message.ench-tag.controller_not_applied": "Контроллер зачарований не применён",
   "item.ench-tog.enchantment_controller": "Контроллер зачарований",
-  "itemGroup.ench-tog": "Контроллер зачарований предметы",
-  "category.ench-tag": "Контроллер Зачарований",
+  "itemGroup.ench-tog": "Контроллер зачарований",
+  "category.ench-tag": "Контроллер зачарований",
   "key.ench-tag.open_screen": "Открыть экран контроллера зачарований"
 }
